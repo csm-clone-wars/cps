@@ -24,7 +24,7 @@ Names may include the expected `.c` or `.h` extension. File paths and traversal 
 
 ## Development
 
-Run the focused unit tests with `npm test`. The extension uses only the VS Code API at runtime and Node's built-in test runner for its core behavior.
+Run the focused unit tests with `npm test`. The extension uses the VS Code API and Node.js built-in modules at runtime, with no external runtime dependencies. The tests use Node's built-in test runner.
 
 ## License
 

@@ -2,14 +2,30 @@
 	"name": "cps",
 	"displayName": "C Project Scaffold",
 	"description": "Scaffold C projects and create matching source and header files.",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"publisher": "csm-clone-wars",
-	"license": "MIT",
+	"license": "SEE LICENSE IN LICENSE",
+	"icon": "C Language Project Scaffolder Icon.png",
+	"homepage": "https://github.com/csm-clone-wars/cps#readme",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/csm-clone-wars/cps.git"
+	},
+	"bugs": {
+		"url": "https://github.com/csm-clone-wars/cps/issues"
+	},
+	"keywords": [
+		"C",
+		"scaffolding",
+		"project generator",
+		"source files",
+		"header files"
+	],
 	"engines": {
 		"vscode": "^1.85.0"
 	},
 	"categories": [
-		"Other"
+		"Programming Languages"
 	],
 	"main": "./src/extension.js",
 	"activationEvents": [
