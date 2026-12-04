@@ -1,66 +1,66 @@
 {
-	"name": "cps",
-	"displayName": "C Project Scaffold",
-	"description": "Scaffold C projects and create matching source and header files.",
-	"version": "1.0.0",
-	"publisher": "csm-clone-wars",
-	"license": "SEE LICENSE IN LICENSE",
-	"icon": "C Language Project Scaffolder Icon.png",
-	"homepage": "https://github.com/csm-clone-wars/cps#readme",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/csm-clone-wars/cps.git"
-	},
-	"bugs": {
-		"url": "https://github.com/csm-clone-wars/cps/issues"
-	},
-	"keywords": [
-		"C",
-		"scaffolding",
-		"project generator",
-		"source files",
-		"header files"
-	],
-	"engines": {
-		"vscode": "^1.85.0"
-	},
-	"categories": [
-		"Programming Languages"
-	],
-	"main": "./src/extension.js",
-	"activationEvents": [
-		"onCommand:cps.initProject",
-		"onCommand:cps.createSource",
-		"onCommand:cps.createHeader",
-		"onCommand:cps.createPair",
-		"onCommand:cps.switchHeaderSource"
-	],
-	"contributes": {
-		"commands": [
-			{
-				"command": "cps.initProject",
-				"title": "CPS: Initialize C Project"
-			},
-			{
-				"command": "cps.createSource",
-				"title": "CPS: Create Source File"
-			},
-			{
-				"command": "cps.createHeader",
-				"title": "CPS: Create Header File"
-			},
-			{
-				"command": "cps.createPair",
-				"title": "CPS: Create Source & Header Pair"
-			},
-			{
-				"command": "cps.switchHeaderSource",
-				"title": "CPS: Switch Source / Header"
-			}
-		]
-	},
-	"scripts": {
-		"test": "node --test"
-	},
-	"devDependencies": {}
+  "name": "cps-for-c",
+  "displayName": "C Project Scaffold",
+  "description": "Scaffold C projects and create matching source and header files.",
+  "version": "1.0.0",
+  "publisher": "csm-clone-wars",
+  "license": "SEE LICENSE IN LICENSE",
+  "icon": "icon.png",
+  "homepage": "https://github.com/csm-clone-wars/cps#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/csm-clone-wars/cps.git"
+  },
+  "bugs": {
+    "url": "https://github.com/csm-clone-wars/cps/issues"
+  },
+  "keywords": [
+    "C",
+    "scaffolding",
+    "project generator",
+    "source files",
+    "header files"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onCommand:cps.initProject",
+    "onCommand:cps.createSource",
+    "onCommand:cps.createHeader",
+    "onCommand:cps.createPair",
+    "onCommand:cps.switchHeaderSource"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "cps.initProject",
+        "title": "CPS: Initialize C Project"
+      },
+      {
+        "command": "cps.createSource",
+        "title": "CPS: Create Source File"
+      },
+      {
+        "command": "cps.createHeader",
+        "title": "CPS: Create Header File"
+      },
+      {
+        "command": "cps.createPair",
+        "title": "CPS: Create Source & Header Pair"
+      },
+      {
+        "command": "cps.switchHeaderSource",
+        "title": "CPS: Switch Source / Header"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {}
 }
