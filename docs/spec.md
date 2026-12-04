@@ -2,6 +2,12 @@
 
 **cps (C Project Scaffold)** is a VS Code extension for scaffolding C projects, generating project structures, and creating C source and header file templates.
 
+## Platform & Build Requirements
+
+- The extension uses the VS Code API and is not restricted to Linux.
+- Building a generated project requires `make`, `gcc` with C11 support, and a Unix-like shell. The Makefile uses shell commands such as `mkdir -p` and `rm -rf`.
+- Linux and macOS provide suitable environments when the required build tools are installed. On Windows, use WSL or a compatible environment such as MSYS2 with the required tools installed.
+
 ---
 
 ## Commands

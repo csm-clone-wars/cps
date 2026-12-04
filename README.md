@@ -2,6 +2,14 @@
 
 cps (C Project Scaffold) is a VS Code extension for scaffolding C projects, generating project structures, and creating C source and header files templates.
 
+## Requirements
+
+The extension runs in VS Code and is not limited to Linux. The generated project's
+Makefile requires `make`, `gcc` with C11 support, and a Unix-like shell because it
+uses commands such as `mkdir -p` and `rm -rf`. These are commonly available on
+Linux and macOS. On Windows, use WSL or a compatible environment such as MSYS2
+with the required tools installed.
+
 ## Commands
 
 Open the Command Palette and run one of these commands:
