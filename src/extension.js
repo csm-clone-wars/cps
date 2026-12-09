@@ -3,6 +3,8 @@
 const path = require('node:path');
 const vscode = require('vscode');
 const {
+	CPP_HEADER_EXTENSION,
+	CPP_SOURCE_EXTENSION,
 	HEADER_EXTENSION,
 	SOURCE_EXTENSION,
 	headerTemplate,
@@ -46,9 +48,10 @@ async function confirmOverwrite(message) {
 	return choice === 'Overwrite';
 }
 
-async function writeProject(folder) {
-	const targets = projectFiles();
-	const conflicts = ['src', 'build', 'include', 'Makefile', '.gitignore', 'src/main.c'];
+async function writeProject(folder, language = 'c') {
+	const targets = projectFiles(language);
+	const mainSource = language === 'cpp' ? 'src/main.cpp' : 'src/main.c';
+	const conflicts = ['src', 'build', 'include', 'Makefile', '.gitignore', mainSource];
 	const found = [];
 	for (const target of conflicts) {
 		if (await exists(uriFor(folder, target))) {
@@ -116,6 +119,25 @@ async function requestName(extension, prompt) {
 	return normalizeName(input, extension);
 }
 
+async function createPair(folder, name, sourceExtension, headerExtension) {
+	const headerFilename = `${name}${headerExtension}`;
+	const sourcePath = `src/${name}${sourceExtension}`;
+	const headerPath = `include/${headerFilename}`;
+	const sourceUri = uriFor(folder, sourcePath);
+	const headerUri = uriFor(folder, headerPath);
+	if (
+		(await exists(sourceUri) || await exists(headerUri))
+		&& !(await confirmOverwrite('One or both files already exist. Overwrite them?'))
+	) {
+		return;
+	}
+
+	await vscode.workspace.fs.createDirectory(uriFor(folder, 'include'));
+	await vscode.workspace.fs.createDirectory(uriFor(folder, 'src'));
+	await vscode.workspace.fs.writeFile(headerUri, new TextEncoder().encode(headerTemplate(headerFilename)));
+	await vscode.workspace.fs.writeFile(sourceUri, new TextEncoder().encode(sourceTemplate(headerFilename)));
+}
+
 async function reportErrors(operation) {
 	try {
 		await operation();
@@ -152,6 +174,10 @@ async function switchHeaderSource() {
 		targetRelative = `include/${path.basename(parts[1], SOURCE_EXTENSION)}${HEADER_EXTENSION}`;
 	} else if (parts.length === 2 && parts[0] === 'include' && parts[1].endsWith(HEADER_EXTENSION)) {
 		targetRelative = `src/${path.basename(parts[1], HEADER_EXTENSION)}${SOURCE_EXTENSION}`;
+	} else if (parts.length === 2 && parts[0] === 'src' && parts[1].endsWith(CPP_SOURCE_EXTENSION)) {
+		targetRelative = `include/${path.basename(parts[1], CPP_SOURCE_EXTENSION)}${CPP_HEADER_EXTENSION}`;
+	} else if (parts.length === 2 && parts[0] === 'include' && parts[1].endsWith(CPP_HEADER_EXTENSION)) {
+		targetRelative = `src/${path.basename(parts[1], CPP_HEADER_EXTENSION)}${CPP_SOURCE_EXTENSION}`;
 	} else {
 		return;
 	}
@@ -169,6 +195,9 @@ function activate(context) {
 	context.subscriptions.push(
 		vscode.commands.registerCommand('cps.initProject', () => reportErrors(
 			() => runForWorkspace(writeProject),
+		)),
+		vscode.commands.registerCommand('cps.initCppProject', () => reportErrors(
+			() => runForWorkspace((folder) => writeProject(folder, 'cpp')),
 		)),
 		vscode.commands.registerCommand('cps.createSource', () => reportErrors(async () => {
 			await runForWorkspace(async (folder) => {
@@ -193,23 +222,32 @@ function activate(context) {
 				if (name === undefined) {
 					return;
 				}
-
-				const headerFilename = `${name}${HEADER_EXTENSION}`;
-				const sourcePath = `src/${name}${SOURCE_EXTENSION}`;
-				const headerPath = `include/${headerFilename}`;
-				const sourceUri = uriFor(folder, sourcePath);
-				const headerUri = uriFor(folder, headerPath);
-				if (
-					(await exists(sourceUri) || await exists(headerUri))
-					&& !(await confirmOverwrite('One or both files already exist. Overwrite them?'))
-				) {
-					return;
+				await createPair(folder, name, SOURCE_EXTENSION, HEADER_EXTENSION);
+			});
+		})),
+		vscode.commands.registerCommand('cps.createCppSource', () => reportErrors(async () => {
+			await runForWorkspace(async (folder) => {
+				const name = await requestName(CPP_SOURCE_EXTENSION, 'C++ source file name (with or without .cpp)');
+				if (name !== undefined) {
+					await createFile(folder, `src/${name}${CPP_SOURCE_EXTENSION}`, sourceTemplate());
 				}
-
-				await vscode.workspace.fs.createDirectory(uriFor(folder, 'include'));
-				await vscode.workspace.fs.createDirectory(uriFor(folder, 'src'));
-				await vscode.workspace.fs.writeFile(headerUri, new TextEncoder().encode(headerTemplate(headerFilename)));
-				await vscode.workspace.fs.writeFile(sourceUri, new TextEncoder().encode(sourceTemplate(headerFilename)));
+			});
+		})),
+		vscode.commands.registerCommand('cps.createCppHeader', () => reportErrors(async () => {
+			await runForWorkspace(async (folder) => {
+				const name = await requestName(CPP_HEADER_EXTENSION, 'C++ header file name (with or without .hpp)');
+				if (name !== undefined) {
+					const filename = `${name}${CPP_HEADER_EXTENSION}`;
+					await createFile(folder, `include/${filename}`, headerTemplate(filename));
+				}
+			});
+		})),
+		vscode.commands.registerCommand('cps.createCppPair', () => reportErrors(async () => {
+			await runForWorkspace(async (folder) => {
+				const name = await requestName(CPP_SOURCE_EXTENSION, 'C++ source and header name (with or without .cpp)');
+				if (name !== undefined) {
+					await createPair(folder, name, CPP_SOURCE_EXTENSION, CPP_HEADER_EXTENSION);
+				}
 			});
 		})),
 		vscode.commands.registerCommand('cps.switchHeaderSource', () => reportErrors(switchHeaderSource)),

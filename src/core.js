@@ -2,6 +2,8 @@
 
 const SOURCE_EXTENSION = '.c';
 const HEADER_EXTENSION = '.h';
+const CPP_SOURCE_EXTENSION = '.cpp';
+const CPP_HEADER_EXTENSION = '.hpp';
 
 function normalizeName(input, expectedExtension) {
 	if (typeof input !== 'string') {
@@ -13,14 +15,18 @@ function normalizeName(input, expectedExtension) {
 		throw new Error('Name cannot be empty.');
 	}
 
-	const otherExtension = expectedExtension === SOURCE_EXTENSION
-		? HEADER_EXTENSION
-		: SOURCE_EXTENSION;
-	if (name.toLowerCase().endsWith(otherExtension)) {
+	const knownExtensions = [
+		SOURCE_EXTENSION,
+		HEADER_EXTENSION,
+		CPP_SOURCE_EXTENSION,
+		CPP_HEADER_EXTENSION,
+	];
+	const suppliedExtension = knownExtensions.find((extension) => name.toLowerCase().endsWith(extension));
+	if (suppliedExtension && suppliedExtension !== expectedExtension) {
 		throw new Error(`Use a ${expectedExtension} file name for this command.`);
 	}
 
-	if (name.toLowerCase().endsWith(expectedExtension)) {
+	if (suppliedExtension === expectedExtension) {
 		name = name.slice(0, -expectedExtension.length);
 	}
 
@@ -53,12 +59,42 @@ function mainSourceTemplate() {
 	return '#include <stdio.h>\n\nint main(void)\n{\n    printf("Hello, world!\\n");\n    return 0;\n}\n';
 }
 
+function mainCppSourceTemplate() {
+	return '#include <iostream>\n\nint main()\n{\n    std::cout << "Hello, world!" << std::endl;\n    return 0;\n}\n';
+}
+
 function headerTemplate(filename) {
 	const guard = includeGuard(filename);
 	return `#ifndef ${guard}\n#define ${guard}\n\n#endif /* ${guard} */\n`;
 }
 
-function projectFiles() {
+function projectFiles(language = 'c') {
+	if (language === 'cpp') {
+		return {
+			'src/main.cpp': mainCppSourceTemplate(),
+			'Makefile': [
+				'CXX = g++',
+				'CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -Iinclude',
+				'',
+				'SRC = $(wildcard src/*.cpp)',
+				'TARGET = build/app',
+				'',
+				'all: $(TARGET)',
+				'',
+				'$(TARGET): $(SRC)',
+				'\tmkdir -p build',
+				'\t$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET)',
+				'',
+				'clean:',
+				'\trm -rf build',
+				'',
+				'.PHONY: all clean',
+				'',
+			].join('\n'),
+			'.gitignore': 'build/\napp\n',
+		};
+	}
+
 	return {
 		'src/main.c': mainSourceTemplate(),
 		'Makefile': [
@@ -85,10 +121,13 @@ function projectFiles() {
 }
 
 module.exports = {
+	CPP_HEADER_EXTENSION,
+	CPP_SOURCE_EXTENSION,
 	HEADER_EXTENSION,
 	SOURCE_EXTENSION,
 	headerTemplate,
 	includeGuard,
+	mainCppSourceTemplate,
 	mainSourceTemplate,
 	normalizeName,
 	projectFiles,

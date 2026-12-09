@@ -1,8 +1,8 @@
 {
   "name": "cps-for-c",
   "displayName": "C Project Scaffold",
-  "description": "Scaffold C projects and create matching source and header files.",
-  "version": "1.0.0",
+  "description": "Scaffold C and C++ projects and create matching source and header files.",
+  "version": "2.0.0",
   "publisher": "csm-clone-wars",
   "license": "SEE LICENSE IN LICENSE",
   "icon": "icon.png",
@@ -16,6 +16,7 @@
   },
   "keywords": [
     "C",
+    "C++",
     "scaffolding",
     "project generator",
     "source files",
@@ -30,9 +31,13 @@
   "main": "./src/extension.js",
   "activationEvents": [
     "onCommand:cps.initProject",
+    "onCommand:cps.initCppProject",
     "onCommand:cps.createSource",
     "onCommand:cps.createHeader",
     "onCommand:cps.createPair",
+    "onCommand:cps.createCppSource",
+    "onCommand:cps.createCppHeader",
+    "onCommand:cps.createCppPair",
     "onCommand:cps.switchHeaderSource"
   ],
   "contributes": {
@@ -40,6 +45,10 @@
       {
         "command": "cps.initProject",
         "title": "CPS: Initialize C Project"
+      },
+      {
+        "command": "cps.initCppProject",
+        "title": "CPS: Initialize C++ Project"
       },
       {
         "command": "cps.createSource",
@@ -52,6 +61,18 @@
       {
         "command": "cps.createPair",
         "title": "CPS: Create Source & Header Pair"
+      },
+      {
+        "command": "cps.createCppSource",
+        "title": "CPS: Create C++ Source File"
+      },
+      {
+        "command": "cps.createCppHeader",
+        "title": "CPS: Create C++ Header File"
+      },
+      {
+        "command": "cps.createCppPair",
+        "title": "CPS: Create C++ Source & Header Pair"
       },
       {
         "command": "cps.switchHeaderSource",

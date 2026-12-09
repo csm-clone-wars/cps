@@ -3,8 +3,11 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const {
+	CPP_HEADER_EXTENSION,
+	CPP_SOURCE_EXTENSION,
 	headerTemplate,
 	includeGuard,
+	mainCppSourceTemplate,
 	mainSourceTemplate,
 	normalizeName,
 	projectFiles,
@@ -15,6 +18,9 @@ test('normalizes optional source and header extensions', () => {
 	assert.equal(normalizeName('widget', '.c'), 'widget');
 	assert.equal(normalizeName('widget.c', '.c'), 'widget');
 	assert.equal(normalizeName('widget.h', '.h'), 'widget');
+	assert.equal(normalizeName('widget', CPP_SOURCE_EXTENSION), 'widget');
+	assert.equal(normalizeName('widget.cpp', CPP_SOURCE_EXTENSION), 'widget');
+	assert.equal(normalizeName('widget.hpp', CPP_HEADER_EXTENSION), 'widget');
 });
 
 test('rejects empty names, traversal, separators, and mismatched extensions', () => {
@@ -22,6 +28,8 @@ test('rejects empty names, traversal, separators, and mismatched extensions', ()
 		assert.throws(() => normalizeName(input, '.c'), { message: /Name|filename|file name/ });
 	}
 	assert.throws(() => normalizeName('widget.c', '.h'), /file name/);
+	assert.throws(() => normalizeName('widget.hpp', CPP_SOURCE_EXTENSION), /file name/);
+	assert.throws(() => normalizeName('widget.c', CPP_HEADER_EXTENSION), /file name/);
 });
 
 test('builds safe include guards from the header filename', () => {
@@ -31,6 +39,8 @@ test('builds safe include guards from the header filename', () => {
 
 test('source/header pairs include the header by filename only', () => {
 	assert.match(sourceTemplate('widget.h'), /^#include "widget\.h"$/m);
+	assert.match(sourceTemplate('widget.hpp'), /^#include "widget\.hpp"$/m);
+	assert.match(headerTemplate('widget.hpp'), /^#ifndef CPS_WIDGET_HPP$/m);
 	assert.equal(sourceTemplate(), '');
 });
 
@@ -42,4 +52,18 @@ test('project files match the C11 scaffold specification', () => {
 	assert.match(files.Makefile, /-std=c11 -Wall -Wextra -Wpedantic -Iinclude/);
 	assert.match(files.Makefile, /mkdir -p build/);
 	assert.equal(files['.gitignore'], 'build/\napp\n');
+});
+
+test('project files match the C++17 scaffold specification', () => {
+	const files = projectFiles('cpp');
+	assert.match(files['src/main.cpp'], /int main\(\)/);
+	assert.match(files['src/main.cpp'], /std::cout << "Hello, world!"/);
+	assert.equal(mainCppSourceTemplate(), files['src/main.cpp']);
+	assert.match(files.Makefile, /^CXX = g\+\+$/m);
+	assert.match(files.Makefile, /-std=c\+\+17 -Wall -Wextra -Wpedantic -Iinclude/);
+	assert.match(files.Makefile, /SRC = \$\(wildcard src\/\*\.cpp\)/);
+	assert.match(files.Makefile, /\$\(CXX\) \$\(CXXFLAGS\) \$\(SRC\) -o \$\(TARGET\)/);
+	assert.equal(files['.gitignore'], 'build/\napp\n');
+	assert.equal(CPP_SOURCE_EXTENSION, '.cpp');
+	assert.equal(CPP_HEADER_EXTENSION, '.hpp');
 });
